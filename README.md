@@ -56,6 +56,10 @@ Every exercise follows the same routine, documented in [docs/safety-routine.md](
 3. Attack only machines in this lab.
 4. Roll targets back to their snapshots, then bring the lab back online.
 
+## Rebuilding the lab
+
+[docs/rebuild-guide.md](docs/rebuild-guide.md) rebuilds the whole lab from a PC with no operating system: Proxmox VE install, bridges, OPNsense, Wazuh, Windows endpoints with Sysmon, the isolated attack network, and the first end-to-end test. It uses placeholder addresses, not this lab's real ones.
+
 ## Build log
 
 | Date (2026) | Milestone |

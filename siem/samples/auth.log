@@ -1,0 +1,12 @@
+Dec 18 14:01:55 lab-linux sshd[2101]: Accepted publickey for analyst from 10.10.10.20 port 51544 ssh2: ED25519 SHA256:abc
+Dec 18 14:02:01 lab-linux sshd[2210]: Invalid user admin from 10.10.20.5 port 40112
+Dec 18 14:02:01 lab-linux sshd[2210]: Failed password for invalid user admin from 10.10.20.5 port 40112 ssh2
+Dec 18 14:02:04 lab-linux sshd[2212]: Failed password for root from 10.10.20.5 port 40118 ssh2
+Dec 18 14:02:07 lab-linux sshd[2214]: Failed password for root from 10.10.20.5 port 40124 ssh2
+Dec 18 14:02:10 lab-linux sshd[2216]: Failed password for root from 10.10.20.5 port 40130 ssh2
+Dec 18 14:02:13 lab-linux sshd[2218]: Failed password for root from 10.10.20.5 port 40136 ssh2
+Dec 18 14:02:16 lab-linux sshd[2220]: Failed password for root from 10.10.20.5 port 40142 ssh2
+Dec 18 14:02:19 lab-linux sshd[2222]: Accepted password for root from 10.10.20.5 port 40148 ssh2
+Dec 18 14:02:19 lab-linux sshd[2222]: pam_unix(sshd:session): session opened for user root(uid=0) by (uid=0)
+Dec 18 14:03:02 lab-linux useradd[2301]: new user: name=backdoor, UID=1002, GID=1002, home=/home/backdoor, shell=/bin/bash, from=/dev/pts/1
+Dec 18 14:03:30 lab-linux sudo:  analyst : TTY=pts/0 ; PWD=/home/analyst ; USER=root ; COMMAND=/usr/bin/apt update

@@ -1,0 +1,10 @@
+id: ssh-bruteforce
+title: SSH brute force from a single source
+type: threshold
+severity: high
+mitre: T1110.001   # Brute Force: Password Guessing
+filter:
+  event_type: [ssh_login_failed, ssh_invalid_user]
+group_by: src_ip
+count: 5
+window_seconds: 60

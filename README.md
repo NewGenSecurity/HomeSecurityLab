@@ -47,6 +47,12 @@ The attack network is blocked from the home network, the firewall's admin interf
 | --- | --- | --- | --- |
 | 01 | [Vulnerability management cycle on a Linux target](01-vulnerability-management/README.md) | Vulnerability Management | Nov 2026 |
 
+## Projects
+
+| Project | What it is | Languages |
+| --- | --- | --- |
+| [LabSIEM](siem/README.md) | A SIEM built from scratch: a log agent, a parsing pipeline and a detection engine with rules mapped to MITRE ATT&CK, validated against Wazuh | Python, Go |
+
 ## Safety routine
 
 Every exercise follows the same routine, documented in [docs/safety-routine.md](docs/safety-routine.md):
@@ -60,6 +66,7 @@ Every exercise follows the same routine, documented in [docs/safety-routine.md](
 
 | Date (2026) | Milestone |
 | --- | --- |
+| Dec 18 | Started LabSIEM: Go log agent and Python detection engine, first three ATT&CK-mapped rules |
 | Nov 21 | Completed exercise 01: vulnerability scan, prioritization, remediation and rescan |
 | Nov 21 | First end-to-end attack test: confirmed the attack network can't reach home or the internet; Wazuh flagged a failed SMB logon from the attacker |
 | Nov 21 | Built the isolated attack network with five ordered firewall rules, a Kali attacker and a Metasploitable 2 target |

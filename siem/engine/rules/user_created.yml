@@ -1,7 +1,0 @@
-id: local-user-created
-title: New local account created
-type: match
-severity: medium
-mitre: T1136.001   # Create Account: Local Account
-filter:
-  event_type: user_created

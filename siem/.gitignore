@@ -1,4 +1,0 @@
-*.db
-__pycache__/
-agent/labsiem-agent
-agent/labsiem-agent.exe

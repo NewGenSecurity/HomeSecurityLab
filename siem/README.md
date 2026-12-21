@@ -1,134 +1,127 @@
-# LabSIEM: a small SIEM built from scratch in Python and Go
+# LabSIEM: a basic SIEM in Python, built twice
 
-I'm building my own SIEM to learn Python and Go and to understand what tools like Wazuh do under the hood: collect logs, normalize them, run detection rules, and raise alerts mapped to MITRE ATT&CK. It runs inside my home lab, next to Wazuh, so I can compare the two on the same attacks.
+I'm learning Python by building my own SIEM for the home lab. I'm building it twice, on purpose:
 
-## Architecture
+| Version | How it's built | What it shows |
+| --- | --- | --- |
+| **v1** | Every line typed by me, no AI-generated code | I understand Python and how a SIEM works from first principles |
+| **v2** | v1 revised with Claude (agentic AI coding), through reviewed pull requests | I can direct an AI coding agent, review its work, and ship better code faster |
+
+Keeping v1 frozen next to v2 makes the difference easy to see, and the git history is the proof of how each was built.
+
+## What a basic SIEM does
 
 ```mermaid
 flowchart LR
-    subgraph Hosts["Lab LAN hosts"]
-        LOG["/var/log/auth.log"]
-        AGENT["labsiem-agent (Go)<br/>tails logs, batches, retries"]
-        LOG --> AGENT
-    end
-    subgraph Engine["LabSIEM engine (Python)"]
-        API["HTTP ingest API<br/>token auth"]
-        PARSE["Parsers<br/>raw line → common event"]
-        RULES["Detection rules (YAML)<br/>match + threshold, MITRE-tagged"]
-        DB[("SQLite<br/>events + alerts")]
-        API --> PARSE --> RULES --> DB
-        PARSE --> DB
-    end
-    AGENT -- "JSON over HTTP" --> API
+    LOG["Log file<br/>/var/log/auth.log"] --> READ["Read lines"]
+    READ --> PARSE["Parse<br/>line → event"]
+    PARSE --> DETECT["Detect<br/>rules over events"]
+    DETECT --> ALERT["Alert<br/>print + save"]
 ```
 
-**Why two languages?** This mirrors real products. The agent runs on every endpoint, so it should be one small, fast binary with no dependencies, which is what Go is good at (and Go cross-compiles to a Windows `.exe` for the Sysmon phase). The engine is where detection logic changes all the time, which is easier to write and test in Python.
+1. **Collect:** read log lines from a file.
+2. **Parse:** turn each raw line into a structured event (time, host, event type, user, source IP).
+3. **Detect:** run rules over the events, like "5 failed SSH logins from one IP within 60 seconds".
+4. **Alert:** show the alert and save it, tagged with a MITRE ATT&CK technique.
 
-| Piece | Folder | Language | What it does |
-| --- | --- | --- | --- |
-| Engine | [`engine/`](engine/) | Python 3.11+ | Parses log lines into a common event format, runs rules, stores events and alerts, serves an HTTP API |
-| Rules | [`engine/rules/`](engine/rules/) | YAML | One file per detection, each with a severity and ATT&CK technique |
-| Agent | [`agent/`](agent/) | Go 1.22+ | Tails a log file like `tail -f`, survives truncation, buffers when the engine is down, ships batches |
-| Sample data | [`samples/`](samples/) | | An `auth.log` with an SSH brute force, a root login and a new user |
+## Phase 0: Learn Python with Sololearn
 
-### Detections so far
+Work through [Sololearn's Python course](https://www.sololearn.com/learn/languages/python). As you finish each topic, it unlocks a piece of the SIEM:
 
-| Rule | Type | ATT&CK | Fires when |
-| --- | --- | --- | --- |
-| `ssh-bruteforce` | threshold | [T1110.001](https://attack.mitre.org/techniques/T1110/001/) | 5+ failed SSH logins from one IP in 60 seconds |
-| `root-ssh-login` | match | [T1078.003](https://attack.mitre.org/techniques/T1078/003/) | Someone logs in over SSH as root |
-| `local-user-created` | match | [T1136.001](https://attack.mitre.org/techniques/T1136/001/) | A new local account is created |
+| Sololearn topic | What it lets you build in v1 |
+| --- | --- |
+| Strings, variables, input/output | Print log lines and pieces of them |
+| Conditionals and loops | Go through a file line by line and pick out the lines you care about |
+| Lists and dictionaries | Count failed logins per IP address |
+| Functions | One function per job: `read_lines`, `parse_line`, `detect` |
+| Files | Read `auth.log`, write alerts to a file |
+| Exceptions | Skip lines that don't parse instead of crashing |
+| Classes (object-oriented programming) | An `Event` class and an `Alert` class |
+| Modules, regular expressions | Split the code into files, and match log lines with `re` |
 
-## Quick start (on any machine, no lab needed)
+Practice along the way with [samples/auth.log](samples/auth.log). It contains a small SSH brute force, a successful root login and a new user account, so you know which alerts v1 should raise.
 
-```bash
-# Engine
-cd siem/engine
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-python -m unittest -v                       # run the tests
-python -m labsiem replay ../samples/auth.log
-#   Parsed 10 events, raised 3 alerts
-#   [HIGH] ssh-bruteforce (T1110.001) lab-linux: 5 events from src_ip=10.10.20.5 within 60s
-#   ...
+## Phase 1: v1, hand-typed
 
-# Agent
-cd ../agent
-go test -v ./...
-go build -o labsiem-agent .
-```
+### Ground rules
 
-End to end on one machine:
+- I type every line of code myself. No AI-generated code and no copy-pasting code from anywhere.
+- Allowed: Sololearn, the [Python docs](https://docs.python.org/3/), reading Stack Overflow and blog posts to understand an idea, then writing it my own way.
+- Commit small and often, so the history shows the code growing step by step.
+- Python standard library only. No `pip install`.
+- v1 lives in [`v1/`](v1/) and is frozen with a git tag (`v1.0`) when it's done.
 
-```bash
-export LABSIEM_TOKEN=$(openssl rand -hex 16)
-(cd siem/engine && python -m labsiem serve) &          # listens on 127.0.0.1:8514
-siem/agent/labsiem-agent -file siem/samples/auth.log -from-start
-```
+### Milestones
+
+Each milestone ends with something that runs. Check them off here as you go.
+
+- [ ] **M1: Read a log.** Open `samples/auth.log` and print each line with its line number.
+- [ ] **M2: Find failed logins.** Print only the lines that contain `Failed password`.
+- [ ] **M3: Pull out the fields.** From each failed login, get the time, host, user and source IP. Start with `split()`, then redo it with a regular expression.
+- [ ] **M4: Count per IP.** Use a dictionary to count failed logins for each source IP and print a summary.
+- [ ] **M5: Brute force rule.** Alert when one IP has 5 or more failed logins within 60 seconds. (Hint: convert the time with `datetime.strptime`, and keep a list of recent times for each IP.)
+- [ ] **M6: More event types.** Detect a successful root login over SSH, and a new local account (`useradd` lines).
+- [ ] **M7: Events and alerts as classes.** Make an `Event` class and an `Alert` class. Give each alert a severity and a MITRE ATT&CK technique ID.
+- [ ] **M8: Save alerts.** Write alerts to a CSV or JSON file, and print a count at the end.
+- [ ] **M9: Command line.** Run it as `python labsiem.py <logfile>`, using `sys.argv` or `argparse`.
+- [ ] **M10: Tests.** Write a few `unittest` tests: one parse test per event type, and one test that the sample log raises exactly 3 alerts.
+- [ ] **M11: Real lab data.** Run v1 on a real `auth.log` from the Linux test container after an SSH brute force from Kali (see "Running it in the lab"). Did it catch it?
+
+### What v1 should detect
+
+| Rule | ATT&CK technique | Fires when |
+| --- | --- | --- |
+| SSH brute force | [T1110.001](https://attack.mitre.org/techniques/T1110/001/) Password Guessing | 5+ failed SSH logins from one IP within 60 seconds |
+| Root SSH login | [T1078.003](https://attack.mitre.org/techniques/T1078/003/) Local Accounts | A successful SSH login as `root` |
+| New local account | [T1136.001](https://attack.mitre.org/techniques/T1136/001/) Create Account: Local Account | A `useradd` "new user" line |
+
+Running v1 on `samples/auth.log` should raise exactly these 3 alerts, once each.
+
+**Done when:** all milestones are checked, the tests pass, and v1 has caught a real attack in the lab. Then tag it: `git tag v1.0 && git push origin v1.0`.
+
+## Phase 2: v2, revised with Claude
+
+Copy v1 into [`v2/`](v2/) and improve it with Claude, one pull request per change. Leave `v1/` untouched.
+
+### How to work
+
+- Write a `CLAUDE.md` for the project first: goals, coding style, the safety rules, and "run the tests before every commit".
+- Give Claude one clear change at a time, review every diff, and ask it to explain anything you don't understand before merging.
+- Write each PR description in your own words: what changed, why, and what you checked.
+- Keep a short log in this README of what Claude did well and where you had to correct it. That log is what interviewers ask about.
+
+### Ideas for v2 changes
+
+- [ ] Code review of v1: have Claude point out bugs and unclear code, then fix them together
+- [ ] Rules in YAML files instead of hard-coded `if` statements
+- [ ] A correlation rule: brute force followed by a successful login from the same IP within 5 minutes
+- [ ] Store events and alerts in SQLite and add a search command
+- [ ] Watch a log live, like `tail -f`, instead of reading it once
+- [ ] More log sources: `sudo` commands, Apache or nginx access logs (web attacks from Kali)
+- [ ] GitHub Actions CI that runs the tests on every push
+- [ ] Compare with Wazuh on the same attacks: which ones did each catch, and how fast?
+
+### v1 vs v2 comparison (fill in at the end)
+
+| | v1 (hand-typed) | v2 (Claude-revised) |
+| --- | --- | --- |
+| Lines of code | | |
+| Tests | | |
+| Detections | | |
+| Time spent | | |
+| Bugs found in review | | |
 
 ## Running it in the lab
 
-Follow the [safety routine](../docs/safety-routine.md). LabSIEM adds no new paths to the home network:
+Follow the [safety routine](../docs/safety-routine.md). LabSIEM only reads log files, so it opens no network connections and needs no firewall changes.
 
-- **Engine:** a small Ubuntu VM or LXC container on the **lab LAN**, next to Wazuh. Start it with `--host <its lab LAN address>`. Never bind it to `0.0.0.0` on anything that also touches the home network.
-- **Agents:** only on lab LAN hosts (the Linux test container first). The attack network stays blocked from the SIEM, the same as it is for Wazuh. Attacks from Kali against lab LAN targets get logged *on the target*, and the target's agent ships them.
-- **Firewall:** the only new rule needed is lab LAN → engine on TCP 8514. Nothing changes for the home network or the attack network.
-- **Token:** generate one per lab with `openssl rand -hex 16` and keep it out of the repo.
-
-## Roadmap
-
-Each phase teaches one set of language skills and produces something that works. The `TODO (Phase N exercise)` comments in the code mark where to start.
-
-### Phase 1: Python fundamentals through parsing (weeks 1–3)
-*Learn:* variables, functions, strings, regular expressions, dataclasses, `unittest`.
-- [x] Parse sshd and useradd lines from `auth.log` (both timestamp styles)
-- [ ] Parse `sudo` lines into a `sudo_command` event (TODO in `parsers.py`), and write tests first
-- [ ] Add a parser for Apache/nginx access logs (`access.log`) for web attacks from Kali
-- [ ] Add a `--json` flag to `replay` that prints events as JSON lines
-
-### Phase 2: Detection engineering in Python (weeks 4–6)
-*Learn:* classes, dictionaries, `collections`, time windows, YAML.
-- [x] `match` and `threshold` rules with ATT&CK tags
-- [ ] Rule: `sudo` to a root shell (T1548.003)
-- [ ] **Correlation rule type:** "brute force followed by a successful login from the same IP within 5 minutes" (this one is a strong interview story)
-- [ ] Web rules: directory brute force (many 404s from one IP), SQL injection patterns in URLs
-- [ ] Write each rule's test from a real Kali run in the lab
-
-### Phase 3: Go fundamentals through the agent (weeks 7–10)
-*Learn:* packages, structs, errors, slices, `net/http`, `go test`, goroutines and channels.
-- [x] Tail a file, handle truncation, buffer and retry, ship batches
-- [ ] Detect rotation by inode (TODO in `tail.go`)
-- [ ] Exponential backoff, then a disk buffer so lines survive a restart (TODO in `main.go`)
-- [ ] Tail several files at once, one goroutine each, feeding one shipper over a channel
-- [ ] Receive syslog over UDP 514, so OPNsense can send its firewall logs
-
-### Phase 4: Deploy and validate in the lab (weeks 11–12)
-- [ ] Engine VM on the lab LAN; agent as a systemd service on the Linux test container
-- [ ] Run Kali attacks against lab LAN targets (SSH brute force with Hydra, new account after access) under the safety routine
-- [ ] **Compare with Wazuh:** for each attack, did LabSIEM alert, did Wazuh alert, how fast? Write it up as exercise 02
-
-### Phase 5: Windows and Sysmon (weeks 13–16)
-- [ ] Cross-compile the agent: `GOOS=windows GOARCH=amd64 go build`
-- [ ] Read Sysmon events from the Windows Event Log on Windows Server 2022 and Windows 11
-- [ ] Parse Sysmon event IDs 1 (process creation), 3 (network connection) and 11 (file create)
-- [ ] Rules: encoded PowerShell (T1059.001), LSASS access (T1003.001), scheduled task creation (T1053.005)
-
-### Phase 6: Harden and polish
-- [ ] TLS between agent and engine (a self-signed lab CA)
-- [ ] A small web dashboard (Flask or FastAPI) for alerts and event search
-- [ ] Load test: how many events per second can it take? Profile the slow part
-- [ ] Import a few [Sigma](https://github.com/SigmaHQ/sigma) rules and convert them to LabSIEM's format
-
-## Learning resources
-
-- **Python:** the [official tutorial](https://docs.python.org/3/tutorial/), then *Automate the Boring Stuff with Python* (free online). [regex101.com](https://regex101.com) for testing parser regexes.
-- **Go:** [A Tour of Go](https://go.dev/tour/), [Go by Example](https://gobyexample.com), and *Learn Go with Tests* (free online), which fits this project's test-first approach.
-- **Detection:** [MITRE ATT&CK](https://attack.mitre.org), the [Sigma rule repo](https://github.com/SigmaHQ/sigma) for ideas.
+- Run it on the Linux test container on the lab LAN, or copy `auth.log` from there to your workstation.
+- For M11, take snapshots, take the lab offline at the firewall, then run an SSH brute force (for example Hydra) from Kali against the Linux test container only. Never target the home network or anything on the internet.
+- Roll the targets back to their snapshots before bringing the lab back online.
 
 ## Resume bullets (fill in the numbers as you go)
 
-- Built a SIEM from scratch in **Python** and **Go**: a cross-platform log agent, a parsing and normalization pipeline, and a YAML detection engine with rules mapped to **MITRE ATT&CK**
-- Wrote threshold and correlation detections for SSH brute force, privilege escalation and persistence; validated each against live attacks from Kali in an isolated lab
-- Benchmarked detections against **Wazuh** on the same attack set: N of M techniques detected, mean time to alert X seconds
-- Extended the agent to Windows to collect **Sysmon** telemetry, detecting encoded PowerShell and credential-dumping behavior
-- Unit-tested both components with CI on GitHub Actions
+- Built a log-based SIEM in **Python** from scratch (hand-written, standard library only): log parsing with regular expressions, time-window detection rules, and alerts mapped to **MITRE ATT&CK**
+- Detected SSH brute force, root logins and account creation; validated each against live attacks from Kali in an isolated home lab
+- Rebuilt the SIEM with an **agentic AI coding** workflow (Claude Code), shipping N reviewed pull requests that added YAML rules, correlation detection, SQLite storage and CI
+- Compared detections against **Wazuh** on the same attack set: N of M techniques detected

@@ -1,8 +1,0 @@
-id: root-ssh-login
-title: Successful SSH login as root
-type: match
-severity: high
-mitre: T1078.003   # Valid Accounts: Local Accounts
-filter:
-  event_type: ssh_login_success
-  user: root

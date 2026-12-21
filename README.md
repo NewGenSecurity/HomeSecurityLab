@@ -51,7 +51,7 @@ The attack network is blocked from the home network, the firewall's admin interf
 
 | Project | What it is | Languages |
 | --- | --- | --- |
-| [LabSIEM](siem/README.md) | A SIEM built from scratch: a log agent, a parsing pipeline and a detection engine with rules mapped to MITRE ATT&CK, validated against Wazuh | Python, Go |
+| [LabSIEM](siem/README.md) | A basic SIEM built twice: v1 hand-typed while learning Python, v2 revised with agentic AI coding (Claude). Detections mapped to MITRE ATT&CK | Python |
 
 ## Safety routine
 
@@ -66,7 +66,7 @@ Every exercise follows the same routine, documented in [docs/safety-routine.md](
 
 | Date (2026) | Milestone |
 | --- | --- |
-| Dec 18 | Started LabSIEM: Go log agent and Python detection engine, first three ATT&CK-mapped rules |
+| Dec 21 | Planned LabSIEM: learn Python with Sololearn, hand-type v1, then revise it with Claude as v2 |
 | Nov 21 | Completed exercise 01: vulnerability scan, prioritization, remediation and rescan |
 | Nov 21 | First end-to-end attack test: confirmed the attack network can't reach home or the internet; Wazuh flagged a failed SMB logon from the attacker |
 | Nov 21 | Built the isolated attack network with five ordered firewall rules, a Kali attacker and a Metasploitable 2 target |

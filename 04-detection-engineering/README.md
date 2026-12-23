@@ -51,7 +51,7 @@ auditpol /set /subcategory:"Other Object Access Events" /success:enable /failure
 
 After this, re-creating the task produced Event 4698, which matched built-in **rule 60228 "A scheduled task was created"** — but only at **level 4**, too low to surface in default alerting.
 
-![Windows Security Event 4698 for the created task, now visible in Wazuh](techniqueB-4698-event.png)
+![PowerShell session enabling the audit subcategory, then deleting and re-creating the task](techniqueB-4698-event.png)
 
 ![Wazuh built-in rule 60228 firing on event 4698 at level 4](techniqueB-builtin-60228.png)
 
@@ -73,6 +73,8 @@ After this, re-creating the task produced Event 4698, which matched built-in **r
 **How it works:** `if_sid` chains to built-in rule 60228 — the custom rule evaluates only when 60228 matches, inheriting its detection and adding a higher severity level, the task name (`$(win.eventdata.taskName)`) in the description, and the specific ATT&CK sub-technique. After a manager restart, re-creating the task fired **custom rule 100100 at level 10**, tagged T1053.005.
 
 ![Custom rule 100100 firing at level 10 with the T1053.005 tag](techniqueB-custom-100100.png)
+
+*The Windows event time in this screenshot is three hours ahead of the Wazuh timestamp. [Exercise 03](../03-incident-response/README.md#clock-skew) explains the clock skew.*
 
 ## C — New local admin account (ATT&CK T1136.001 / T1098)
 

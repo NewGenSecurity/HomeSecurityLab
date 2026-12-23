@@ -39,6 +39,8 @@ The attack network is blocked from the home network, the firewall's admin interf
 | Endpoint hardening | Built Windows Server 2022 and Windows 11 (UEFI, TPM), scoped a host firewall rule to one subnet |
 | Vulnerability management | nmap service and vulnerability scans, CVSS-based prioritization, remediation, verification rescan, same-day hypervisor patching |
 | Offensive validation | Kali Linux against a deliberately vulnerable target, confirming a true positive before fixing it |
+| Incident response | Detected an RDP brute force in Wazuh, triaged and confirmed credential compromise via NTLM logon analysis, contained the account, recovered, and wrote a timelined incident report |
+| Detection engineering | Assessed Wazuh coverage against MITRE ATT&CK techniques, found a data-source gap, and authored a custom rule (if_sid chaining, severity tuning, ATT&CK mapping) |
 | Documentation | Network map, ordered rule set, attack-mode safety routine, exercise write-ups |
 
 ## Exercises
@@ -47,6 +49,8 @@ The attack network is blocked from the home network, the firewall's admin interf
 | --- | --- | --- | --- |
 | 01 | [Vulnerability management cycle on a Linux target](01-vulnerability-management/README.md) | Vulnerability Management | Nov 2026 |
 | 02 | [Emergency patching of the Proxmox hypervisor](02-proxmox-patching/README.md) | Vulnerability Management | Dec 2026 |
+| 03 | [Incident response: RDP brute force on Windows Server](03-incident-response/README.md) | Incident Response and Management | Dec 2026 |
+| 04 | [Detection coverage assessment and a custom Wazuh rule](04-detection-engineering/README.md) | Security Operations / Detection | Dec 2026 |
 
 ## Safety routine
 
@@ -61,6 +65,8 @@ Every exercise follows the same routine, documented in [docs/safety-routine.md](
 
 | Date (2026) | Milestone |
 | --- | --- |
+| Dec 23 | Completed exercise 04: assessed Wazuh detection coverage against three MITRE ATT&CK techniques and authored a custom rule to close a scheduled-task persistence gap |
+| Dec 23 | Completed exercise 03: incident response drill against an RDP brute force — recon, detection, triage, containment, recovery and an incident report |
 | Dec 22 | Patched the Proxmox host for critical console flaws (CVE-2026-157866, CVE-2026-157312) and confirmed the firewall's lab-to-home rule blocks the lab from the host |
 | Nov 21 | Completed exercise 01: vulnerability scan, prioritization, remediation and rescan |
 | Nov 21 | First end-to-end attack test: confirmed the attack network can't reach home or the internet; Wazuh flagged a failed SMB logon from the attacker |
@@ -73,7 +79,7 @@ Every exercise follows the same routine, documented in [docs/safety-routine.md](
 
 ## What's next
 
-- Wazuh vulnerability detection and CIS configuration checks on the Windows agents, compared with network scanning
+- Windows hardening with Wazuh's CIS configuration assessment (SCA): baseline score, remediate failed controls, rescan for a before/after score
+- A network IDS (Suricata or Zeek) on OPNsense to detect reconnaissance that the host-based SIEM can't see
 - A formal vulnerability report for the Linux target
-- An incident response drill on Windows Server: detect, triage, contain, preserve evidence, recover
-- Custom Wazuh detection rules, with Sysmon events mapped to MITRE ATT&CK
+- A correlation rule that fires only when an account is created and added to Administrators within a short window

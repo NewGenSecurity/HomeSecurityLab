@@ -37,7 +37,7 @@ The attack network is blocked from the home network, the firewall's admin interf
 | Network isolation | Blocked lab and attack networks from the home network, then verified it with connection tests |
 | SIEM and monitoring | Deployed Wazuh, enrolled Linux and Windows agents, collected Sysmon telemetry, confirmed alerts fire |
 | Endpoint hardening | Built Windows Server 2022 and Windows 11 (UEFI, TPM), scoped a host firewall rule to one subnet |
-| Vulnerability management | nmap service and vulnerability scans, CVSS-based prioritization, remediation, verification rescan |
+| Vulnerability management | nmap service and vulnerability scans, CVSS-based prioritization, remediation, verification rescan, same-day hypervisor patching |
 | Offensive validation | Kali Linux against a deliberately vulnerable target, confirming a true positive before fixing it |
 | Documentation | Network map, ordered rule set, attack-mode safety routine, exercise write-ups |
 
@@ -46,6 +46,7 @@ The attack network is blocked from the home network, the firewall's admin interf
 | # | Exercise | CySA+ domain | Date |
 | --- | --- | --- | --- |
 | 01 | [Vulnerability management cycle on a Linux target](01-vulnerability-management/README.md) | Vulnerability Management | Nov 2026 |
+| 02 | [Emergency patching of the Proxmox hypervisor](02-proxmox-patching/README.md) | Vulnerability Management | Dec 2026 |
 
 ## Safety routine
 
@@ -60,6 +61,7 @@ Every exercise follows the same routine, documented in [docs/safety-routine.md](
 
 | Date (2026) | Milestone |
 | --- | --- |
+| Dec 22 | Patched the Proxmox host for critical console flaws (CVE-2026-157866, CVE-2026-157312) and confirmed the firewall's lab-to-home rule blocks the lab from the host |
 | Nov 21 | Completed exercise 01: vulnerability scan, prioritization, remediation and rescan |
 | Nov 21 | First end-to-end attack test: confirmed the attack network can't reach home or the internet; Wazuh flagged a failed SMB logon from the attacker |
 | Nov 21 | Built the isolated attack network with five ordered firewall rules, a Kali attacker and a Metasploitable 2 target |

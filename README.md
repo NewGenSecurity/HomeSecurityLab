@@ -2,7 +2,7 @@
 
 A self-hosted security operations (SOC) lab on a single small-form-factor PC running Proxmox VE. It has a segmented network behind an OPNsense firewall, a Wazuh SIEM collecting Sysmon telemetry, Windows and Linux targets, and an isolated attack network. I use it for hands-on practice against the CompTIA CySA+ (CS0-004) objectives: vulnerability management, detection, incident response and reporting.
 
-> Specific IP addresses, hostnames and credentials are left out of this repo on purpose.
+> Full IP addresses and credentials are left out of this repo on purpose. Hostnames that appear in screenshots are generic lab names.
 
 ## Architecture
 
@@ -79,6 +79,7 @@ Every exercise follows the same routine, documented in [docs/safety-routine.md](
 
 ## What's next
 
+- Correct the time zone and NTP sync on both Windows VMs, whose clocks run three hours ahead, then take new clean snapshots
 - Windows hardening with Wazuh's CIS configuration assessment (SCA): baseline score, remediate failed controls, rescan for a before/after score
 - A network IDS (Suricata or Zeek) on OPNsense to detect reconnaissance that the host-based SIEM can't see
 - A formal vulnerability report for the Linux target
